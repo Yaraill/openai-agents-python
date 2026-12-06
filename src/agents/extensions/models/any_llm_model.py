@@ -193,10 +193,16 @@ def _flatten_any_llm_reasoning_value(value: Any) -> str:
                 return flattened
         return ""
 
+    has_reasoning_attr = False
     for attr in ("content", "text", "thinking"):
-        flattened = _flatten_any_llm_reasoning_value(getattr(value, attr, None))
-        if flattened:
-            return flattened
+        if hasattr(value, attr):
+            has_reasoning_attr = True
+            flattened = _flatten_any_llm_reasoning_value(getattr(value, attr))
+            if flattened:
+                return flattened
+
+    if has_reasoning_attr or isinstance(value, BaseModel):
+        return ""
 
     if isinstance(value, Iterable) and not isinstance(value, str | bytes):
         parts = [_flatten_any_llm_reasoning_value(item) for item in value]

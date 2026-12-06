@@ -1732,6 +1732,36 @@ def test_any_llm_reasoning_objects_prefer_content_attributes_over_iterable_pairs
     assert _extract_any_llm_reasoning_text(delta) == "用户"
 
 
+def test_any_llm_reasoning_pydantic_model_with_empty_content_returns_empty_string() -> None:
+    from agents.extensions.models.any_llm_model import (
+        _extract_any_llm_reasoning_text,
+        _flatten_any_llm_reasoning_value,
+    )
+
+    class FakeReasoning(BaseModel):
+        content: str | None = None
+
+    assert _flatten_any_llm_reasoning_value(FakeReasoning(content="")) == ""
+    assert _flatten_any_llm_reasoning_value(FakeReasoning(content=None)) == ""
+    assert _flatten_any_llm_reasoning_value(FakeReasoning(content="Let me think")) == "Let me think"
+    assert (
+        _extract_any_llm_reasoning_text(pytypes.SimpleNamespace(reasoning=FakeReasoning(content="")))
+        == ""
+    )
+    assert (
+        _extract_any_llm_reasoning_text(
+            pytypes.SimpleNamespace(reasoning=FakeReasoning(content=None))
+        )
+        == ""
+    )
+    assert (
+        _extract_any_llm_reasoning_text(
+            pytypes.SimpleNamespace(reasoning=FakeReasoning(content="Let me think"))
+        )
+        == "Let me think"
+    )
+
+
 def test_any_llm_stream_flattens_reasoning_object_when_reasoning_content_is_empty(
     monkeypatch,
 ) -> None:
